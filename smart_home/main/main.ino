@@ -1,6 +1,5 @@
-#include <Wire.h>
-#include <BH1750.h>
 #include <DHT.h>
+#include <ESP32Servo.h>
 
 #define DHTPIN 5
 #define DHTTYPE DHT22
@@ -9,84 +8,191 @@
 #define PIR_OUTSIDE 27
 #define PIR_INSIDE 26
 
-// Relay (ACTIVE LOW)
-#define RELAY_OUTSIDE_LIGHT 23
+// Photodiode / LDR
+#define LIGHT_SENSOR 34
+
+// Đèn ngoài (auto)
+#define OUTSIDE_LIGHT 23
+
+// Đèn trong nhà (web python)
+#define INSIDE_LIGHT 22
+
+// Relay quạt (ACTIVE LOW)
 #define RELAY_FAN 19
 
-// Ngưỡng
-#define LIGHT_THRESHOLD 80
-#define TEMP_THRESHOLD 30
+// Servo cửa
+#define SERVO_PIN 18
 
-// Thời gian giữ (ms)
-#define LIGHT_DELAY 20000
-
-BH1750 lightMeter;
+Servo doorServo;
 DHT dht(DHTPIN, DHTTYPE);
 
-unsigned long outsideTimer = 0;
-unsigned long insideTimer = 0;
+// Ngưỡng
+#define LIGHT_THRESHOLD 2000
+#define TEMP_THRESHOLD 30
 
+// Thời gian tắt khi không có người
+#define OFF_DELAY 120000
+
+// ===== BIT MASK =====
+#define PIR_OUTSIDE_BIT 0x01
+#define PIR_INSIDE_BIT  0x02
+#define DARK_BIT        0x04
+#define HOT_BIT         0x08
+
+unsigned long lastOutsideMotion;
+unsigned long lastInsideMotion;
+
+// trạng thái đèn trong nhà (web)
+bool insideLightState = false;
+
+// ===== PIR NGOÀI =====
+uint8_t readPirOutside() {
+  if (digitalRead(PIR_OUTSIDE) == HIGH)
+    return PIR_OUTSIDE_BIT;
+  return 0;
+}
+
+// ===== PIR TRONG =====
+uint8_t readPirInside() {
+  if (digitalRead(PIR_INSIDE) == HIGH)
+    return PIR_INSIDE_BIT;
+  return 0;
+}
+
+// ===== ÁNH SÁNG =====
+uint8_t readLight() {
+
+  int lightValue = analogRead(LIGHT_SENSOR);
+
+  Serial.print("Light: ");
+  Serial.println(lightValue);
+
+  if (lightValue < LIGHT_THRESHOLD)
+    return DARK_BIT;
+
+  return 0;
+}
+
+// ===== NHIỆT ĐỘ =====
+uint8_t readTemperature() {
+
+  float temp = dht.readTemperature();
+
+  if (isnan(temp))
+    return 0;
+
+  Serial.print("Temp: ");
+  Serial.println(temp);
+
+  if (temp >= TEMP_THRESHOLD)
+    return HOT_BIT;
+
+  return 0;
+}
+
+// ===== SETUP =====
 void setup() {
+
   Serial.begin(115200);
 
   pinMode(PIR_OUTSIDE, INPUT);
   pinMode(PIR_INSIDE, INPUT);
+  pinMode(LIGHT_SENSOR, INPUT);
 
-  pinMode(RELAY_OUTSIDE_LIGHT, OUTPUT);
+  pinMode(OUTSIDE_LIGHT, OUTPUT);
+  pinMode(INSIDE_LIGHT, OUTPUT);
   pinMode(RELAY_FAN, OUTPUT);
 
-  digitalWrite(RELAY_OUTSIDE_LIGHT, HIGH);
+  digitalWrite(OUTSIDE_LIGHT, LOW);
+  digitalWrite(INSIDE_LIGHT, LOW);
   digitalWrite(RELAY_FAN, HIGH);
 
-  Wire.begin(21, 22);
-  lightMeter.begin();
   dht.begin();
 
-  delay(40000);   // chờ PIR ổn định
+  delay(5000); // PIR ổn định
+
+  lastOutsideMotion = millis() - OFF_DELAY;
+  lastInsideMotion  = millis() - OFF_DELAY;
+
+  doorServo.attach(SERVO_PIN);
+  doorServo.write(0);
 
   Serial.println("System Ready...");
 }
 
+// ===== LOOP =====
 void loop() {
 
-  float lux = lightMeter.readLightLevel();
-  float temperature = dht.readTemperature();
+  uint8_t sensorState = 0;
 
-  int motionOutside = digitalRead(PIR_OUTSIDE);
-  int motionInside = digitalRead(PIR_INSIDE);
+  sensorState |= readPirOutside();
+  sensorState |= readPirInside();
+  sensorState |= readLight();
+  sensorState |= readTemperature();
 
   unsigned long now = millis();
 
-  Serial.print("Lux: ");
-  Serial.print(lux);
-  Serial.print(" | Temp: ");
-  Serial.print(temperature);
-  Serial.print(" | PIR Out: ");
-  Serial.print(motionOutside);
-  Serial.print(" | PIR In: ");
-  Serial.println(motionInside);
-
-  // ===== NGOÀI NHÀ =====
-  if (lux < LIGHT_THRESHOLD && motionOutside == HIGH) {
-    outsideTimer = now;
+  // cập nhật thời gian chuyển động
+  if (sensorState & PIR_OUTSIDE_BIT) {
+    lastOutsideMotion = now;
   }
 
-  if (now - outsideTimer <= LIGHT_DELAY) {
-    digitalWrite(RELAY_OUTSIDE_LIGHT, LOW);   // bật đèn ngoài
+  if (sensorState & PIR_INSIDE_BIT) {
+    lastInsideMotion = now;
+  }
+
+  // ===== ĐÈN NGOÀI (AUTO) =====
+  if ((sensorState & DARK_BIT) && (now - lastOutsideMotion <= OFF_DELAY)) {
+    digitalWrite(OUTSIDE_LIGHT, LOW);
+  }
+  else {
+    digitalWrite(OUTSIDE_LIGHT, HIGH);
+  }
+
+  // ===== QUẠT =====
+  if ((sensorState & HOT_BIT) && (now - lastInsideMotion <= OFF_DELAY)) {
+    digitalWrite(RELAY_FAN, LOW);
+  }
+  else {
+    digitalWrite(RELAY_FAN, HIGH);
+  }
+
+  // ===== ĐÈN TRONG NHÀ (WEB PYTHON) =====
+  if (insideLightState) {
+    digitalWrite(INSIDE_LIGHT, HIGH);
   } else {
-    digitalWrite(RELAY_OUTSIDE_LIGHT, HIGH);  // tắt đèn ngoài
+    digitalWrite(INSIDE_LIGHT, LOW);
   }
 
-  // ===== TRONG NHÀ (CHỈ QUẠT) =====
-  if (motionInside == HIGH) {
-    insideTimer = now;
+  // ===== NHẬN LỆNH TỪ PYTHON =====
+  if (Serial.available()) {
+
+  String cmd = Serial.readStringUntil('\n');
+  cmd.trim();
+
+  // cửa
+  if (cmd == "OPEN") {
+    doorServo.write(90);
+    Serial.println("Door OPEN");
   }
 
-  if (now - insideTimer <= LIGHT_DELAY && temperature >= TEMP_THRESHOLD) {
-    digitalWrite(RELAY_FAN, LOW);   // bật quạt
-  } else {
-    digitalWrite(RELAY_FAN, HIGH);  // tắt quạt
+  if (cmd == "CLOSE") {
+    doorServo.write(0);
+    Serial.println("Door CLOSE");
   }
 
-  delay(100);
+  // đèn trong nhà
+  if (cmd == "LIGHT_ON") {
+    insideLightState = true;
+    Serial.println("Inside Light ON");
+  }
+
+  if (cmd == "LIGHT_OFF") {
+    insideLightState = false;
+    Serial.println("Inside Light OFF");
+  }
+
+  }
+
+  delay(200);
 }
