@@ -1,0 +1,30 @@
+{
+  "SmartHome": {
+    "devices": {
+      "webLight": false,
+      "fan": false,
+      "door": false
+    },
+    "autoDevices": {
+      "pirLight": false
+    },
+    "deviceStates": {
+      "webLight": false,
+      "fan": false,
+      "door": false,
+      "pirLight": false
+    },
+    "sensors": {
+      "temperature": 0,
+      "photodiode": 0,
+      "pirInside": false,
+      "pirOutside": false
+    },
+    "status": {
+      "authorized": false,
+      "fan_control_allowed": true,
+      "serial_connected": false,
+      "firebase_enabled": true
+    }
+  }
+}

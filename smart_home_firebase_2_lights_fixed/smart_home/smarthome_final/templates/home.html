@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Home</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  font-family:Arial, sans-serif;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(circle at top left, rgba(0,180,255,0.18), transparent 25%),
+    radial-gradient(circle at bottom right, rgba(0,255,180,0.12), transparent 20%),
+    linear-gradient(135deg,#07131f,#0d2136,#12314a);
+  color:#eef7ff;
+}
+
+/* HEADER */
+.header{
+  max-width:1200px;
+  margin:auto;
+  padding:28px 24px 10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+.header-left h1{
+  margin:0;
+  font-size:32px;
+  color:#ffffff;
+}
+
+.header-left p{
+  margin:8px 0 0;
+  color:#b7d5ea;
+  font-size:15px;
+}
+
+.header-badge{
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.12);
+  padding:12px 18px;
+  border-radius:18px;
+  color:#d9f3ff;
+  font-weight:bold;
+  box-shadow:0 10px 24px rgba(0,0,0,0.18);
+}
+
+/* LAYOUT */
+.container{
+  max-width:1200px;
+  margin:auto;
+  padding:18px 24px 30px;
+  display:grid;
+  grid-template-columns:1.1fr 0.9fr;
+  gap:24px;
+}
+
+.left-panel,
+.right-panel{
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+}
+
+/* HERO */
+.hero{
+  background:linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:28px;
+  padding:24px;
+  box-shadow:0 16px 36px rgba(0,0,0,0.22);
+}
+
+.hero h2{
+  margin:0 0 10px;
+  font-size:28px;
+  color:#ffffff;
+}
+
+.hero p{
+  margin:0;
+  color:#c7deed;
+  line-height:1.7;
+  font-size:15px;
+}
+
+/* DEVICE GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2, 1fr);
+  gap:20px;
+}
+
+/* CARD */
+.card{
+  background:linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.05));
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:26px;
+  padding:24px;
+  text-align:center;
+  box-shadow:0 16px 34px rgba(0,0,0,0.2);
+  transition:transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 20px 42px rgba(0,0,0,0.26);
+}
+
+.card h3{
+  margin:10px 0 8px;
+  font-size:22px;
+  color:#ffffff;
+}
+
+/* ICON */
+.icon{
+  font-size:56px;
+  margin-bottom:8px;
+}
+
+/* STATUS */
+.status{
+  font-size:23px;
+  font-weight:bold;
+  margin:10px 0 16px;
+  color:#9be7ff;
+}
+
+/* BUTTONS */
+button{
+  padding:11px 18px;
+  border:none;
+  border-radius:14px;
+  cursor:pointer;
+  font-size:14px;
+  font-weight:bold;
+  margin:5px;
+  transition:transform 0.18s ease, opacity 0.18s ease;
+  box-shadow:0 8px 18px rgba(0,0,0,0.18);
+}
+
+button:hover{
+  transform:translateY(-2px);
+  opacity:0.96;
+}
+
+.on{
+  background:linear-gradient(135deg,#27c96f,#12a150);
+  color:white;
+}
+
+.off{
+  background:linear-gradient(135deg,#ff6464,#de3f3f);
+  color:white;
+}
+
+/* LIGHT */
+.light-on{
+  text-shadow:
+    0 0 8px #fff176,
+    0 0 18px #ffd54f,
+    0 0 28px #ffca28,
+    0 0 40px #ffb300;
+}
+
+/* FAN */
+.fan-svg{
+  width:84px;
+  height:84px;
+  margin:0 auto 8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transform-origin:center center;
+  filter:drop-shadow(0 4px 10px rgba(255,255,255,0.08));
+}
+
+.spin{
+  animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+  from{transform:rotate(0deg);}
+  to{transform:rotate(360deg);}
+}
+
+/* DOOR */
+.door-container{
+  perspective:900px;
+  display:flex;
+  justify-content:center;
+  margin-bottom:8px;
+}
+
+.door{
+  width:74px;
+  height:105px;
+  position:relative;
+  transform-style:preserve-3d;
+  transition:transform 0.8s ease;
+  transform-origin:left center;
+}
+
+.door-panel{
+  width:100%;
+  height:100%;
+  background:linear-gradient(145deg,#8B4513,#A0522D);
+  border-radius:8px;
+  box-shadow:
+    inset 0 0 10px rgba(0,0,0,0.35),
+    0 6px 16px rgba(0,0,0,0.32);
+  position:relative;
+}
+
+.door-panel::after{
+  content:"";
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#f6d36d;
+  position:absolute;
+  right:12px;
+  top:48px;
+  box-shadow:0 0 10px rgba(246,211,109,0.7);
+}
+
+.door-open{
+  transform:rotateY(-65deg);
+}
+
+.welcome-glow{
+  filter:brightness(1.12);
+}
+
+#welcomeText{
+  min-height:24px;
+  font-weight:bold;
+  color:#ffd48a;
+  margin-top:8px;
+}
+
+/* TEMP */
+.temp-sub{
+  color:#b7d5ea;
+  font-size:14px;
+  margin-top:-6px;
+}
+
+/* CAMERA */
+.camera-card{
+  background:linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.05));
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:28px;
+  padding:20px;
+  box-shadow:0 16px 34px rgba(0,0,0,0.2);
+}
+
+.camera-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:14px;
+  flex-wrap:wrap;
+}
+
+.camera-title{
+  margin:0;
+  color:#ffffff;
+}
+
+.live-badge{
+  background:rgba(255,0,0,0.18);
+  color:#ffd5d5;
+  border:1px solid rgba(255,255,255,0.1);
+  padding:8px 12px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.camera-frame{
+  overflow:hidden;
+  border-radius:20px;
+  box-shadow:0 10px 24px rgba(0,0,0,0.28);
+  background:#000;
+  border:1px solid rgba(255,255,255,0.08);
+}
+
+.camera-frame img{
+  width:100%;
+  max-height:540px;
+  object-fit:cover;
+  display:block;
+}
+
+/* SIDE STATUS */
+.side-card{
+  background:linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.05));
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:28px;
+  padding:22px;
+  box-shadow:0 16px 34px rgba(0,0,0,0.2);
+}
+
+.side-card h3{
+  margin:0 0 16px;
+  color:#ffffff;
+}
+
+.quick-list{
+  display:grid;
+  gap:14px;
+}
+
+.quick-item{
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:18px;
+  padding:14px 16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+.quick-label{
+  color:#c6dceb;
+  font-size:14px;
+}
+
+.quick-value{
+  font-size:16px;
+  font-weight:bold;
+  color:#9be7ff;
+}
+
+/* RESPONSIVE */
+@media(max-width:950px){
+  .container{
+    grid-template-columns:1fr;
+  }
+}
+
+@media(max-width:700px){
+  .grid{
+    grid-template-columns:1fr;
+  }
+
+  .header h1{
+    font-size:27px;
+  }
+
+  .container{
+    padding:16px 18px 24px;
+  }
+
+  .header{
+    padding:24px 18px 8px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>🏠 Ngôi nhà thông minh</h1>
+    <p>Giám sát nhà của bạn và điều khiển các thiết bị theo thời gian thực</p>
+  </div>
+  <div class="header-badge">Hệ thống trực tuyến</div>
+</div>
+
+<div class="container">
+
+  <div class="left-panel">
+    <div class="hero">
+      <h2>Trung tâm điều khiển</h2>
+      <p>
+        Quản lý thiết bị trong nhà, theo dõi camera trực tiếp và kiểm soát trạng thái cửa
+        bằng một giao diện hiện đại, rõ ràng và dễ sử dụng.
+      </p>
+    </div>
+
+    <div class="grid">
+
+      <div class="card">
+        <div class="icon" id="lightIcon">💡</div>
+        <h3>Đèn</h3>
+        <div class="status" id="lightStatus">Tắt</div>
+        <button onclick="toggleLight()" id="lightBtn" class="off">Bật/Tắt</button>
+      </div>
+
+      <div class="card">
+        <div id="fanIcon" class="fan-svg">
+          <svg viewBox="0 0 100 100" width="84" height="84">
+            <circle cx="50" cy="50" r="6" fill="#444"/>
+            <path d="M50 50 L80 35 Q85 50 65 60 Z" fill="#666"/>
+            <path d="M50 50 L70 80 Q55 85 45 65 Z" fill="#777"/>
+            <path d="M50 50 L30 80 Q20 60 40 60 Z" fill="#666"/>
+            <path d="M50 50 L20 35 Q35 25 45 40 Z" fill="#777"/>
+            <path d="M50 50 L65 20 Q80 30 60 40 Z" fill="#666"/>
+          </svg>
+        </div>
+        <h3>Quạt</h3>
+        <div class="status" id="fanStatus">Tắt</div>
+        <button onclick="toggleFan()" id="fanBtn" class="off">Bật/Tắt</button>
+      </div>
+
+      <div class="card">
+        <div class="door-container">
+          <div id="doorIcon" class="door">
+            <div class="door-panel"></div>
+          </div>
+        </div>
+        <h3>Cửa</h3>
+        <div class="status" id="doorStatus">Đã đóng</div>
+        <button onclick="closeDoor()" class="off">Đóng cửa</button>
+        <p id="welcomeText"></p>
+      </div>
+
+      <div class="card">
+        <div class="icon">🌡</div>
+        <h3>Nhiệt độ</h3>
+        <div class="status" id="tempValue">-- °C</div>
+        <div class="temp-sub">Trong nhà</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="right-panel">
+    <div class="camera-card">
+      <div class="camera-top">
+        <h2 class="camera-title">📹 Camera</h2>
+        <div class="live-badge">LIVE</div>
+      </div>
+      <div class="camera-frame">
+        <img src="/video" alt="Live Camera">
+      </div>
+    </div>
+
+    <div class="side-card">
+      <h3>Bảng trạng thái</h3>
+      <div class="quick-list">
+        <div class="quick-item">
+          <div class="quick-label">Đèn</div>
+          <div class="quick-value" id="quickLight">Tắt</div>
+        </div>
+        <div class="quick-item">
+          <div class="quick-label">Quạt</div>
+          <div class="quick-value" id="quickFan">Tắt</div>
+        </div>
+        <div class="quick-item">
+          <div class="quick-label">Cửa</div>
+          <div class="quick-value" id="quickDoor">Đã đóng</div>
+        </div>
+        <div class="quick-item">
+          <div class="quick-label">Nhiệt độ</div>
+          <div class="quick-value" id="quickTemp">-- °C</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function toggleLight(){
+  fetch("/toggle_light")
+    .then(res => res.json())
+    .then(data => updateLight(data.light_on));
+}
+
+function toggleFan(){
+  fetch("/toggle_fan")
+    .then(res => res.json())
+    .then(data => updateFan(data.fan_on));
+}
+
+function openDoor(){
+  fetch("/open_door")
+    .then(res => res.json())
+    .then(() => updateDoor(true));
+}
+
+function closeDoor(){
+  fetch("/close_door")
+    .then(res => res.json())
+    .then(() => updateDoor(false));
+}
+
+function updateLight(state){
+  const status = document.getElementById("lightStatus");
+  const btn = document.getElementById("lightBtn");
+  const icon = document.getElementById("lightIcon");
+  const quick = document.getElementById("quickLight");
+
+  if(state){
+    status.innerText = "Bật";
+    quick.innerText = "Bật";
+    btn.className = "on";
+    icon.classList.add("light-on");
+  }else{
+    status.innerText = "Tắt";
+    quick.innerText = "Tắt";
+    btn.className = "off";
+    icon.classList.remove("light-on");
+  }
+}
+
+function updateFan(state){
+  const status = document.getElementById("fanStatus");
+  const btn = document.getElementById("fanBtn");
+  const icon = document.getElementById("fanIcon");
+  const quick = document.getElementById("quickFan");
+
+  if(state){
+    status.innerText = "Bật";
+    quick.innerText = "Bật";
+    btn.className = "on";
+    icon.classList.add("spin");
+  }else{
+    status.innerText = "Tắt";
+    quick.innerText = "Tắt";
+    btn.className = "off";
+    icon.classList.remove("spin");
+  }
+}
+
+function updateDoor(state){
+  const status = document.getElementById("doorStatus");
+  const quick = document.getElementById("quickDoor");
+  const door = document.getElementById("doorIcon");
+  const welcome = document.getElementById("welcomeText");
+
+  if(state){
+    status.innerText = "Đang mở";
+    quick.innerText = "Đang mở";
+    door.classList.add("door-open");
+    door.classList.add("welcome-glow");
+    welcome.innerText = "👋 Chào mừng về nhà";
+  }else{
+    status.innerText = "Đã đóng";
+    quick.innerText = "Đã đóng";
+    door.classList.remove("door-open");
+    door.classList.remove("welcome-glow");
+    welcome.innerText = "";
+  }
+}
+
+function updateTemp(val){
+  document.getElementById("tempValue").innerText = val + " °C";
+  document.getElementById("quickTemp").innerText = val + " °C";
+}
+
+setInterval(() => {
+  fetch("/status")
+    .then(res => res.json())
+    .then(data => {
+      updateLight(data.light_on);
+      updateFan(data.fan_on);
+      updateDoor(data.door_open);
+      updateTemp(data.temperature);
+    });
+}, 2000);
+</script>
+
+</body>
+</html>

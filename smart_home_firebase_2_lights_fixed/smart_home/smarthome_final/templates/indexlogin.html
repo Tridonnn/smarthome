@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Home IoT | Login</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="login-body pro-login">
+
+<div class="login-bg-grid"></div>
+<div class="login-orb orb-a"></div>
+<div class="login-orb orb-b"></div>
+<div class="login-orb orb-c"></div>
+
+<div class="floating-devices">
+  <div class="float-chip chip-wifi"><i class="fa-solid fa-wifi"></i><span>WiFi</span></div>
+  <div class="float-chip chip-ai"><i class="fa-solid fa-brain"></i><span>AI Face</span></div>
+  <div class="float-chip chip-cam"><i class="fa-solid fa-video"></i><span>Live Cam</span></div>
+  <div class="float-chip chip-fire"><i class="fa-solid fa-database"></i><span>Firebase</span></div>
+  <div class="float-chip chip-lock"><i class="fa-solid fa-shield-halved"></i><span>Secure</span></div>
+</div>
+
+<main class="login-shell">
+  <section class="login-left glass-panel">
+    <div class="brand-mark">
+      <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" onerror="this.style.display='none'">
+      <div>
+        <b>HCMUTE</b>
+        <span>Smart Home IoT System</span>
+      </div>
+    </div>
+
+    <div class="hero-login-content">
+      <p class="eyebrow"><i class="fa-solid fa-house-signal"></i> Real-time Monitoring</p>
+      <h1>Hệ thống quản lý và giám sát ngôi nhà thông minh</h1>
+      <p>
+        Điều khiển thiết bị, theo dõi camera, nhận diện khuôn mặt và gửi cảnh báo Telegram theo thời gian thực.
+      </p>
+    </div>
+
+    <div class="login-feature-grid">
+      <div><i class="fa-solid fa-microchip"></i><b>ESP32</b><span>Điều khiển thiết bị</span></div>
+      <div><i class="fa-solid fa-camera"></i><b>AI Camera</b><span>Nhận diện chủ nhà</span></div>
+      <div><i class="fa-solid fa-cloud"></i><b>Firebase</b><span>Đồng bộ dữ liệu</span></div>
+      <div><i class="fa-brands fa-telegram"></i><b>Telegram</b><span>Cảnh báo người lạ</span></div>
+    </div>
+  </section>
+
+  <section class="login-card glass-panel" id="loginBox">
+    <div class="scan-ring">
+      <div class="home-core"><i class="fa-solid fa-house-lock"></i></div>
+    </div>
+
+    <div class="login-title">
+      <span class="secure-pill"><i class="fa-solid fa-circle"></i> Hệ thống trực tuyến</span>
+      <h2>Đăng nhập Dashboard</h2>
+      <p>Nhập tài khoản quản trị để truy cập hệ thống Smart Home.</p>
+    </div>
+
+    <div id="clock" class="login-clock"></div>
+
+    <label class="pro-input">
+      <i class="fa-solid fa-user"></i>
+      <input type="text" id="username" placeholder="Tên đăng nhập" autocomplete="username">
+    </label>
+
+    <label class="pro-input">
+      <i class="fa-solid fa-lock"></i>
+      <input type="password" id="password" placeholder="Mật khẩu" autocomplete="current-password">
+      <button type="button" class="eye-btn" onclick="showPass()" aria-label="Hiện mật khẩu">
+        <i class="fa-solid fa-eye" id="eye"></i>
+      </button>
+    </label>
+
+    <div class="login-options">
+      <span><i class="fa-solid fa-key"></i> Admin access</span>
+      <span><i class="fa-solid fa-bolt"></i> Fast mode</span>
+    </div>
+
+    <p id="error"></p>
+
+    <button class="login-btn" onclick="login()">
+      <span>ĐĂNG NHẬP</span>
+      <i class="fa-solid fa-arrow-right"></i>
+    </button>
+
+    <div id="loading" class="login-loading">
+      <div class="loader"></div>
+      <p>Đang xác thực và truy cập hệ thống...</p>
+    </div>
+  </section>
+</main>
+
+<script>
+function updateClock(){
+  const now = new Date();
+  document.getElementById("clock").innerHTML = `<i class="fa-regular fa-clock"></i> ${now.toLocaleString("vi-VN")}`;
+}
+setInterval(updateClock,1000);
+updateClock();
+
+function showPass(){
+  const p = document.getElementById("password");
+  const eye = document.getElementById("eye");
+  if(p.type === "password"){
+    p.type = "text";
+    eye.className = "fa-solid fa-eye-slash";
+  }else{
+    p.type = "password";
+    eye.className = "fa-solid fa-eye";
+  }
+}
+
+function login(){
+  const user = document.getElementById("username").value.trim();
+  const pass = document.getElementById("password").value.trim();
+  const error = document.getElementById("error");
+  const box = document.getElementById("loginBox");
+
+  error.innerHTML = "";
+
+  if(user === "Admin" && pass === "12112005"){
+    document.getElementById("loading").style.display = "flex";
+    document.querySelector(".login-btn").classList.add("success-login");
+    setTimeout(()=>{ window.location = "overview.html"; },1600);
+  }else{
+    error.innerHTML = "Sai tài khoản hoặc mật khẩu";
+    box.classList.add("shake");
+    setTimeout(()=> box.classList.remove("shake"),500);
+  }
+}
+
+document.addEventListener("keydown", e => {
+  if(e.key === "Enter") login();
+});
+</script>
+</body>
+</html>

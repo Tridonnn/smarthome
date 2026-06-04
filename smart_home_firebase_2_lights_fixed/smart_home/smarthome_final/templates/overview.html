@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tổng quan hệ thống Smart Home</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="page-body overview-page">
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<nav class="topbar glass-panel">
+  <div class="brand"><span class="brand-icon"><i class="fa-solid fa-house-signal"></i></span><div><b>Smart Home IoT</b><small>Giám sát và điều khiển thời gian thực</small></div></div>
+  <div class="nav-actions"><a class="nav-link active" href="overview.html">Tổng quan</a><a class="nav-link" href="dashboard.html">Dashboard</a></div>
+</nav>
+<main class="overview-shell">
+  <section class="hero-grid">
+    <div class="hero-card glass-panel">
+      <p class="eyebrow"><i class="fa-solid fa-bolt"></i> Đồ án IoT cuối kì</p>
+      <h1>Hệ thống quản lý và giám sát ngôi nhà thông minh theo thời gian thực</h1>
+      <p class="hero-desc">Mô hình kết hợp ESP32, cảm biến môi trường, Web Dashboard Flask, nhận diện khuôn mặt và cảnh báo Telegram. Người dùng có thể theo dõi camera, trạng thái thiết bị và điều khiển đèn, quạt, cửa trực tiếp trên trình duyệt.</p>
+      <div class="hero-buttons"><a class="primary-btn" href="dashboard.html">Mở bảng điều khiển <i class="fa-solid fa-arrow-right"></i></a><a class="secondary-btn" href="#architecture">Xem kiến trúc</a></div>
+    </div>
+    <div class="model-card glass-panel">
+      <div class="model-house"><i class="fa-solid fa-house-chimney-window"></i><span class="pulse-dot"></span></div>
+      <div class="mini-status"><span>ESP32</span><b>Online</b></div>
+      <div class="mini-status"><span>Camera AI</span><b>FaceNet</b></div>
+      <div class="mini-status"><span>Alert</span><b>Telegram</b></div>
+    </div>
+  </section>
+  <section class="stats-row">
+    <div class="stat glass-panel"><i class="fa-solid fa-temperature-half"></i><b>DHT22</b><span>Nhiệt độ, độ ẩm</span></div>
+    <div class="stat glass-panel"><i class="fa-solid fa-person-walking"></i><b>PIR</b><span>Phát hiện chuyển động</span></div>
+    <div class="stat glass-panel"><i class="fa-solid fa-lightbulb"></i><b>Relay / LED</b><span>Điều khiển thiết bị</span></div>
+    <div class="stat glass-panel"><i class="fa-solid fa-user-shield"></i><b>AI Camera</b><span>Nhận diện khuôn mặt</span></div>
+  </section>
+  <section id="architecture" class="content-grid">
+    <article class="info-card glass-panel"><div class="card-head"><i class="fa-solid fa-diagram-project"></i><h2>Kiến trúc hệ thống</h2></div><p>Hệ thống được tổ chức theo mô hình Input – Processing – Output kết hợp Communication. Cảm biến thu dữ liệu môi trường, ESP32 xử lý và điều khiển thiết bị, Flask Web Server hiển thị dashboard, còn AI nhận diện khuôn mặt để mở cửa hoặc cảnh báo người lạ.</p></article>
+    <article class="info-card glass-panel"><div class="card-head"><i class="fa-solid fa-microchip"></i><h2>Phần cứng</h2></div><p>ESP32 đóng vai trò trung tâm. Các thành phần chính gồm cảm biến PIR, DHT22, photodiode, relay điều khiển quạt, LED/đèn và servo SG90 cho cơ chế đóng mở cửa.</p></article>
+    <article class="info-card glass-panel"><div class="card-head"><i class="fa-solid fa-code"></i><h2>Phần mềm</h2></div><p>Backend dùng Flask và Python, xử lý đa luồng cho camera, AI và UART. Frontend dùng HTML, CSS, JavaScript để tạo giao diện trực quan, cập nhật trạng thái qua API JSON.</p></article>
+    <article class="info-card glass-panel"><div class="card-head"><i class="fa-brands fa-telegram"></i><h2>Cảnh báo thông minh</h2></div><p>Khi phát hiện người lạ, hệ thống lưu ảnh từ camera và gửi cảnh báo qua Telegram. Cơ chế giới hạn thời gian gửi giúp tránh spam nhưng vẫn đảm bảo an ninh.</p></article>
+  </section>
+  <section class="flow-panel glass-panel">
+    <h2>Luồng hoạt động tổng quát</h2>
+    <div class="flow-line">
+      <div><i class="fa-solid fa-satellite-dish"></i><b>Cảm biến</b><span>Thu dữ liệu</span></div>
+      <i class="fa-solid fa-chevron-right"></i>
+      <div><i class="fa-solid fa-microchip"></i><b>ESP32</b><span>Xử lý</span></div>
+      <i class="fa-solid fa-chevron-right"></i>
+      <div><i class="fa-solid fa-server"></i><b>Flask</b><span>API / Web</span></div>
+      <i class="fa-solid fa-chevron-right"></i>
+      <div><i class="fa-solid fa-display"></i><b>Dashboard</b><span>Giám sát</span></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

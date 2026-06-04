@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Home Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="page-body dashboard-page">
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<nav class="topbar glass-panel">
+  <div class="brand"><span class="brand-icon"><i class="fa-solid fa-house-laptop"></i></span><div><b>Smart Home Control</b><small id="clockDash">--:--:--</small></div></div>
+  <div class="nav-actions"><a class="nav-link" href="overview.html">Tổng quan</a><a class="nav-link active" href="dashboard.html">Dashboard</a><span class="online-pill"><i class="fa-solid fa-circle"></i> Hệ thống trực tuyến</span></div>
+</nav>
+<main class="dashboard-shell">
+  <section class="control-area">
+    <div class="welcome-card glass-panel">
+      <p class="eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i> Trung tâm điều khiển</p>
+      <h1>Ngôi nhà thông minh</h1>
+      <p>Giám sát camera, trạng thái thiết bị và điều khiển đèn, quạt, cửa theo thời gian thực.</p>
+    </div>
+    <div class="device-grid">
+      <article class="device-card glass-panel" id="lightCard"><div class="device-icon light"><i class="fa-solid fa-lightbulb"></i></div><h2>Đèn web</h2><p id="lightText">Tắt</p><button onclick="toggleLight()"><i class="fa-solid fa-power-off"></i> Bật/Tắt</button><small>Đèn điều khiển thủ công từ web</small></article>
+      <article class="device-card glass-panel" id="pirLightCard"><div class="device-icon light"><i class="fa-solid fa-street-view"></i></div><h2>Đèn PIR tự động</h2><p id="pirLightText">--</p><small>Tự bật khi PIR ngoài phát hiện người và trời tối</small></article>
+      <article class="device-card glass-panel" id="fanCard"><div class="device-icon fan"><i class="fa-solid fa-fan"></i></div><h2>Quạt</h2><p id="fanText">Tắt</p><button onclick="toggleFan()"><i class="fa-solid fa-power-off"></i> Bật/Tắt</button><small id="fanNote">Sẵn sàng điều khiển</small></article>
+      <article class="device-card glass-panel" id="doorCard"><div class="device-icon door"><i class="fa-solid fa-door-open"></i></div><h2>Cửa</h2><p id="doorText">Đã đóng</p><button onclick="closeDoor()"><i class="fa-solid fa-lock"></i> Đóng cửa</button></article>
+      <article class="device-card glass-panel temp-card"><div class="device-icon temp"><i class="fa-solid fa-temperature-half"></i></div><h2>Nhiệt độ</h2><p><span id="tempText">--</span> °C</p><small>Không gian trong nhà</small></article>
+      <article class="device-card glass-panel"><div class="device-icon light"><i class="fa-solid fa-sun"></i></div><h2>Photodiode / cảm biến sáng</h2><p id="lightSensorText">--</p><small>Giá trị analog từ ESP32</small></article>
+      <article class="device-card glass-panel"><div class="device-icon door"><i class="fa-solid fa-person-walking"></i></div><h2>PIR trong nhà</h2><p id="pirInText">--</p><small>Cảm biến chuyển động trong</small></article>
+      <article class="device-card glass-panel"><div class="device-icon door"><i class="fa-solid fa-person-walking-arrow-right"></i></div><h2>PIR ngoài cửa</h2><p id="pirOutText">--</p><small>Cảm biến chuyển động ngoài</small></article>
+    </div>
+  </section>
+  <aside class="monitor-area">
+    <section class="camera-card glass-panel"><div class="section-title"><h2><i class="fa-solid fa-video"></i> Camera AI</h2><span class="live-badge">LIVE</span></div><div class="camera-frame"><img src="/video" alt="Live Camera" onerror="this.classList.add('camera-off')"></div></section>
+    <section class="status-card glass-panel"><div class="section-title"><h2><i class="fa-solid fa-chart-simple"></i> Bảng trạng thái</h2></div><div class="status-list"><div><span>Nhận diện</span><b id="authText">Đang chờ</b></div><div><span>Đèn web</span><b id="quickLight">Tắt</b></div><div><span>Đèn PIR tự động</span><b id="quickPirLight">--</b></div><div><span>Quạt</span><b id="quickFan">Tắt</b></div><div><span>Cửa</span><b id="quickDoor">Đã đóng</b></div><div><span>Nhiệt độ</span><b id="quickTemp">-- °C</b></div><div><span>Serial ESP32</span><b id="serialText">--</b></div></div></section>
+  </aside>
+</main>
+<div id="toast"></div>
+<script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>
